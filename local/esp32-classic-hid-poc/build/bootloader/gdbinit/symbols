@@ -22,4 +22,4 @@ set confirm off
 set confirm on
 
 # Load application symbols
-file /work/local/esp32-classic-hid-poc/build/bootloader/bootloader.elf
+file /work/esp32-classic-hid-poc/build/bootloader/bootloader.elf

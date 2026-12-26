@@ -1,4 +1,4 @@
-/* * Data converted from /work/local/esp32-classic-hid-poc/build/esp-idf/mbedtls/x509_crt_bundle
+/* * Data converted from /work/esp32-classic-hid-poc/build/esp-idf/mbedtls/x509_crt_bundle
  */
 .data
 #if !defined (__APPLE__) && !defined (__linux__)

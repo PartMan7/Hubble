@@ -1,4 +1,4 @@
-# Install script for directory: /work/local/esp32-classic-hid-poc/main
+# Install script for directory: /work/esp32-classic-hid-poc/main
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)

@@ -18,8 +18,8 @@ end
 
 # Load bootloader symbols
 set confirm off
-    add-symbol-file /work/local/esp32-classic-hid-poc/build/bootloader/bootloader.elf
+    add-symbol-file /work/esp32-classic-hid-poc/build/bootloader/bootloader.elf
 set confirm on
 
 # Load application symbols
-file /work/local/esp32-classic-hid-poc/build/esp_hid_host.elf
+file /work/esp32-classic-hid-poc/build/esp_hid_host.elf

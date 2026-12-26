@@ -10,18 +10,18 @@ if(NOT EXISTS "/opt/esp/idf/components/bootloader/subproject")
   file(MAKE_DIRECTORY "/opt/esp/idf/components/bootloader/subproject")
 endif()
 file(MAKE_DIRECTORY
-  "/work/local/esp32-classic-hid-poc/build/bootloader"
-  "/work/local/esp32-classic-hid-poc/build/bootloader-prefix"
-  "/work/local/esp32-classic-hid-poc/build/bootloader-prefix/tmp"
-  "/work/local/esp32-classic-hid-poc/build/bootloader-prefix/src/bootloader-stamp"
-  "/work/local/esp32-classic-hid-poc/build/bootloader-prefix/src"
-  "/work/local/esp32-classic-hid-poc/build/bootloader-prefix/src/bootloader-stamp"
+  "/work/esp32-classic-hid-poc/build/bootloader"
+  "/work/esp32-classic-hid-poc/build/bootloader-prefix"
+  "/work/esp32-classic-hid-poc/build/bootloader-prefix/tmp"
+  "/work/esp32-classic-hid-poc/build/bootloader-prefix/src/bootloader-stamp"
+  "/work/esp32-classic-hid-poc/build/bootloader-prefix/src"
+  "/work/esp32-classic-hid-poc/build/bootloader-prefix/src/bootloader-stamp"
 )
 
 set(configSubDirs )
 foreach(subDir IN LISTS configSubDirs)
-    file(MAKE_DIRECTORY "/work/local/esp32-classic-hid-poc/build/bootloader-prefix/src/bootloader-stamp/${subDir}")
+    file(MAKE_DIRECTORY "/work/esp32-classic-hid-poc/build/bootloader-prefix/src/bootloader-stamp/${subDir}")
 endforeach()
 if(cfgdir)
-  file(MAKE_DIRECTORY "/work/local/esp32-classic-hid-poc/build/bootloader-prefix/src/bootloader-stamp${cfgdir}") # cfgdir has leading slash
+  file(MAKE_DIRECTORY "/work/esp32-classic-hid-poc/build/bootloader-prefix/src/bootloader-stamp${cfgdir}") # cfgdir has leading slash
 endif()

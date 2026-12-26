@@ -2,34 +2,34 @@
 	"sources" : 
 	[
 		{
-			"file" : "/work/local/esp32-classic-hid-poc/build/CMakeFiles/bootloader"
+			"file" : "/work/esp32-classic-hid-poc/build/CMakeFiles/bootloader"
 		},
 		{
-			"file" : "/work/local/esp32-classic-hid-poc/build/CMakeFiles/bootloader.rule"
+			"file" : "/work/esp32-classic-hid-poc/build/CMakeFiles/bootloader.rule"
 		},
 		{
-			"file" : "/work/local/esp32-classic-hid-poc/build/CMakeFiles/bootloader-complete.rule"
+			"file" : "/work/esp32-classic-hid-poc/build/CMakeFiles/bootloader-complete.rule"
 		},
 		{
-			"file" : "/work/local/esp32-classic-hid-poc/build/bootloader-prefix/src/bootloader-stamp/bootloader-build.rule"
+			"file" : "/work/esp32-classic-hid-poc/build/bootloader-prefix/src/bootloader-stamp/bootloader-build.rule"
 		},
 		{
-			"file" : "/work/local/esp32-classic-hid-poc/build/bootloader-prefix/src/bootloader-stamp/bootloader-configure.rule"
+			"file" : "/work/esp32-classic-hid-poc/build/bootloader-prefix/src/bootloader-stamp/bootloader-configure.rule"
 		},
 		{
-			"file" : "/work/local/esp32-classic-hid-poc/build/bootloader-prefix/src/bootloader-stamp/bootloader-download.rule"
+			"file" : "/work/esp32-classic-hid-poc/build/bootloader-prefix/src/bootloader-stamp/bootloader-download.rule"
 		},
 		{
-			"file" : "/work/local/esp32-classic-hid-poc/build/bootloader-prefix/src/bootloader-stamp/bootloader-install.rule"
+			"file" : "/work/esp32-classic-hid-poc/build/bootloader-prefix/src/bootloader-stamp/bootloader-install.rule"
 		},
 		{
-			"file" : "/work/local/esp32-classic-hid-poc/build/bootloader-prefix/src/bootloader-stamp/bootloader-mkdir.rule"
+			"file" : "/work/esp32-classic-hid-poc/build/bootloader-prefix/src/bootloader-stamp/bootloader-mkdir.rule"
 		},
 		{
-			"file" : "/work/local/esp32-classic-hid-poc/build/bootloader-prefix/src/bootloader-stamp/bootloader-patch.rule"
+			"file" : "/work/esp32-classic-hid-poc/build/bootloader-prefix/src/bootloader-stamp/bootloader-patch.rule"
 		},
 		{
-			"file" : "/work/local/esp32-classic-hid-poc/build/bootloader-prefix/src/bootloader-stamp/bootloader-update.rule"
+			"file" : "/work/esp32-classic-hid-poc/build/bootloader-prefix/src/bootloader-stamp/bootloader-update.rule"
 		}
 	],
 	"target" : 

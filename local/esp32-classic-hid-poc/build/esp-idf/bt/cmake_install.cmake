@@ -39,31 +39,31 @@ endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   # Include the install script for the subdirectory.
-  include("/work/local/esp32-classic-hid-poc/build/esp-idf/bt/common/cmake_install.cmake")
+  include("/work/esp32-classic-hid-poc/build/esp-idf/bt/common/cmake_install.cmake")
 endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   # Include the install script for the subdirectory.
-  include("/work/local/esp32-classic-hid-poc/build/esp-idf/bt/controller/cmake_install.cmake")
+  include("/work/esp32-classic-hid-poc/build/esp-idf/bt/controller/cmake_install.cmake")
 endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   # Include the install script for the subdirectory.
-  include("/work/local/esp32-classic-hid-poc/build/esp-idf/bt/host/bluedroid/cmake_install.cmake")
+  include("/work/esp32-classic-hid-poc/build/esp-idf/bt/host/bluedroid/cmake_install.cmake")
 endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   # Include the install script for the subdirectory.
-  include("/work/local/esp32-classic-hid-poc/build/esp-idf/bt/host/nimble/cmake_install.cmake")
+  include("/work/esp32-classic-hid-poc/build/esp-idf/bt/host/nimble/cmake_install.cmake")
 endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   # Include the install script for the subdirectory.
-  include("/work/local/esp32-classic-hid-poc/build/esp-idf/bt/esp_ble_mesh/cmake_install.cmake")
+  include("/work/esp32-classic-hid-poc/build/esp-idf/bt/esp_ble_mesh/cmake_install.cmake")
 endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   # Include the install script for the subdirectory.
-  include("/work/local/esp32-classic-hid-poc/build/esp-idf/bt/ble_profiles/cmake_install.cmake")
+  include("/work/esp32-classic-hid-poc/build/esp-idf/bt/ble_profiles/cmake_install.cmake")
 endif()
 

@@ -1,0 +1,78 @@
+Command: ninja flash
+[1/5] cd /work/local/esp32-classic-hid-poc/build/esp-idf/esptool_py && /opt/esp/python_env/idf5.5_py3.12_env/bin/python /opt/esp/idf/components/partition_table/check_sizes.py --offset 0x8000 partition --type app /work/local/esp32-classic-hid-poc/build/partition_table/partition-table.bin /work/local/esp32-classic-hid-poc/build/esp_hid_host.bin
+esp_hid_host.bin binary size 0xecc30 bytes. Smallest app partition is 0x177000 bytes. 0x8a3d0 bytes (37%) free.
+[2/5] Performing build step for 'bootloader'
+[1/1] cd /work/local/esp32-classic-hid-poc/build/bootloader/esp-idf/esptool_py && /opt/esp/python_env/idf5.5_py3.12_env/bin/python /opt/esp/idf/components/partition_table/check_sizes.py --offset 0x8000 bootloader 0x1000 /work/local/esp32-classic-hid-poc/build/bootloader/bootloader.bin
+Bootloader binary size 0x6590 bytes. 0xa70 bytes (9%) free.
+[3/5] No install step for 'bootloader'
+[4/5] Completed 'bootloader'
+[4/5] cd /opt/esp/idf/components/esptool_py && /opt/esp/tools/cmake/3.30.2/bin/cmake -D IDF_PATH=/opt/esp/idf -D "SERIAL_TOOL=/opt/esp/python_env/idf5.5_py3.12_env/bin/python;;/opt/esp/idf/components/esptool_py/esptool/esptool.py;--chip;esp32" -D "SERIAL_TOOL_ARGS=--before=default_reset;--after=hard_reset;write_flash;@flash_args" -D WORKING_DIRECTORY=/work/local/esp32-classic-hid-poc/build -P /opt/esp/idf/components/esptool_py/run_serial_tool.cmake
+esptool.py --chip esp32 -p /dev/ttyUSB0 -b 460800 --before=default_reset --after=hard_reset write_flash --flash_mode dio --flash_freq 40m --flash_size 2MB 0x1000 bootloader/bootloader.bin 0x10000 esp_hid_host.bin 0x8000 partition_table/partition-table.bin
+esptool.py v4.12.0
+Serial port /dev/ttyUSB0
+Connecting....
+Chip is ESP32-D0WD-V3 (revision v3.1)
+Features: WiFi, BT, Dual Core, 240MHz, VRef calibration in efuse, Coding Scheme None
+Crystal is 40MHz
+MAC: b8:bb:11:15:8f:00
+Uploading stub...
+Running stub...
+Stub running...
+Changing baud rate to 460800
+Changed.
+Configuring flash size...
+Flash will be erased from 0x00001000 to 0x00007fff...
+Flash will be erased from 0x00010000 to 0x000fcfff...
+Flash will be erased from 0x00008000 to 0x00008fff...
+SHA digest in image updated
+Compressed 26000 bytes to 16481...
+Writing at 0x00001000... (50 %)
+Writing at 0x0000750c... (100 %)
+Wrote 26000 bytes (16481 compressed) at 0x00001000 in 0.7 seconds (effective 288.1 kbit/s)...
+Hash of data verified.
+Compressed 969776 bytes to 574412...
+Writing at 0x00010000... (2 %)
+Writing at 0x0001d0b3... (5 %)
+Writing at 0x0002c415... (8 %)
+Writing at 0x00037742... (11 %)
+Writing at 0x000424fc... (13 %)
+Writing at 0x00047cf7... (16 %)
+Writing at 0x0004dd6e... (19 %)
+Writing at 0x00053ecf... (22 %)
+Writing at 0x0005a1a6... (25 %)
+Writing at 0x0005ff05... (27 %)
+Writing at 0x00065c60... (30 %)
+Writing at 0x0006b8d4... (33 %)
+Writing at 0x00071788... (36 %)
+Writing at 0x000779f6... (38 %)
+Writing at 0x0007e34c... (41 %)
+Writing at 0x0008435c... (44 %)
+Writing at 0x0008a63a... (47 %)
+Writing at 0x00090800... (50 %)
+Writing at 0x00096a25... (52 %)
+Writing at 0x0009ccaa... (55 %)
+Writing at 0x000a29db... (58 %)
+Writing at 0x000a89c7... (61 %)
+Writing at 0x000ae90a... (63 %)
+Writing at 0x000b4271... (66 %)
+Writing at 0x000b9e89... (69 %)
+Writing at 0x000bfa16... (72 %)
+Writing at 0x000c5426... (75 %)
+Writing at 0x000caec0... (77 %)
+Writing at 0x000d0ad8... (80 %)
+Writing at 0x000d94c7... (83 %)
+Writing at 0x000df438... (86 %)
+Writing at 0x000e51ba... (88 %)
+Writing at 0x000eaade... (91 %)
+Writing at 0x000f00c5... (94 %)
+Writing at 0x000f611b... (97 %)
+Writing at 0x000fc58c... (100 %)
+Wrote 969776 bytes (574412 compressed) at 0x00010000 in 13.9 seconds (effective 558.2 kbit/s)...
+Hash of data verified.
+Compressed 3072 bytes to 105...
+Writing at 0x00008000... (100 %)
+Wrote 3072 bytes (105 compressed) at 0x00008000 in 0.0 seconds (effective 547.7 kbit/s)...
+Hash of data verified.
+
+Leaving...
+Hard resetting via RTS pin...

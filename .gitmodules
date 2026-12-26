@@ -1,0 +1,3 @@
+[submodule "upstream/HubBLE"]
+	path = upstream/HubBLE
+	url = https://github.com/wildzer0/HubBLE.git

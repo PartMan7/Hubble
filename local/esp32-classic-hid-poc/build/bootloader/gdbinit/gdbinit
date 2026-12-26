@@ -1,0 +1,2 @@
+source /work/local/esp32-classic-hid-poc/build/bootloader/gdbinit/symbols
+source /work/local/esp32-classic-hid-poc/build/bootloader/gdbinit/connect

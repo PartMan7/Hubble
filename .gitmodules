@@ -1,3 +1,6 @@
 [submodule "upstream/HubBLE"]
 	path = upstream/HubBLE
 	url = https://github.com/wildzer0/HubBLE.git
+[submodule "pico_ble"]
+	path = pico_ble
+	url = https://git.kkozai.com/kenji/pico_ble_hid.git

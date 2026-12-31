@@ -105,8 +105,7 @@ extern const uint8_t hid_ctrl_report_desc[];
  * it). */
 #define HID_MERGE_DEVICE_SOURCES 8
 /** Number of merge sources: one per device slot, plus the debug/injection source. */
-#define HID_SRC_CLASSIC_TRACKPAD (HID_MERGE_DEVICE_SOURCES + 1)
-#define HID_MERGE_SOURCES (HID_MERGE_DEVICE_SOURCES + 2)
+#define HID_MERGE_SOURCES (HID_MERGE_DEVICE_SOURCES + 1)
 /** Source index reserved for the debug "inject test input" feature. */
 #define HID_SRC_DEBUG (HID_MERGE_DEVICE_SOURCES)
 

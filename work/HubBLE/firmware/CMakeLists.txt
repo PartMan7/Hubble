@@ -53,3 +53,9 @@ set(PROJECT_VER "${HUBBLE_VERSION}")
 
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 project(hubble)
+
+if(CONFIG_HUBBLE_TRACKPAD)
+    # The trackpad's largest feature report is 513 bytes; TinyUSB's default HID buffer is 64.
+    idf_component_get_property(tinyusb_lib espressif__tinyusb COMPONENT_LIB)
+    target_compile_definitions(${tinyusb_lib} PUBLIC CFG_TUD_HID_EP_BUFSIZE=1024)
+endif()

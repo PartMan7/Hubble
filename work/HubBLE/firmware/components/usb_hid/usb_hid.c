@@ -23,11 +23,29 @@
 #include "settings.h"
 #include "tinyusb.h"
 #include "tinyusb_default_config.h"
+#if CONFIG_HUBBLE_TRACKPAD
+#include "trackpad_usb.h"
+#endif
 
 static const char *TAG = "usb_hid";
 
 /** HID interface indices (also the TinyUSB HID instance numbers). */
+#if CONFIG_HUBBLE_TRACKPAD
+/* 0..2 are the trackpad's own interfaces. Keyboard and control share one; there is no configuration link. */
+enum { ITF_TRACKPAD = 1, ITF_KEYBOARD = 3, ITF_CONTROL = 3, ITF_LINK = 4, ITF_COUNT = 4 };
+#define KBD_REPORT_ID 4
+/** Multitouch report on the wire: an 8-byte mouse report followed by the Bluetooth report as received. */
+#define TP_PREFIX_LEN  8
+#define TP_REPORT_MAX  (TP_PREFIX_LEN + USB_HID_TRACKPAD_BT_MAX)
+#define TP_TX_DEPTH    8
+typedef struct {
+    uint16_t len;
+    uint8_t data[TP_REPORT_MAX];
+} tp_report_t;
+#else
 enum { ITF_KEYBOARD = 0, ITF_CONTROL = 1, ITF_LINK = 2, ITF_COUNT = 3 };
+#define KBD_REPORT_ID 0
+#endif
 /** Endpoint addresses. The configuration link has an IN and an OUT interrupt endpoint (64 bytes each). */
 #define EP_KEYBOARD_IN 0x81
 #define EP_CONTROL_IN  0x82
@@ -58,6 +76,7 @@ enum { STR_LANG = 0, STR_MANUFACTURER, STR_PRODUCT, STR_SERIAL, STR_COUNT };
 #define CONFIG_LEN_BASE (TUD_CONFIG_DESC_LEN + 2 * TUD_HID_DESC_LEN)
 #define CONFIG_LEN_LINK (CONFIG_LEN_BASE + TUD_HID_INOUT_DESC_LEN)
 
+#if !CONFIG_HUBBLE_TRACKPAD
 /**
  * Report descriptor of the configuration link: one vendor-defined application collection (usage page 0xFF00, usage 1)
  * with a 64-byte input report and a 64-byte output report, no report IDs. WebHID finds the interface by this usage.
@@ -136,6 +155,12 @@ static const uint8_t s_config_desc_link[] = {
     TUD_HID_INOUT_DESCRIPTOR(ITF_LINK, 0, HID_ITF_PROTOCOL_NONE, sizeof(s_link_report_desc), EP_LINK_OUT, EP_LINK_IN,
                              LINK_REPORT_SIZE, POLL_INTERVAL_MS),
 };
+#else
+/** Keyboard (report ID 4) + mouse, consumer and system reports, built at init. */
+static uint8_t s_hub_report_desc[HID_KBD_REPORT_DESC_LEN + 2 + HID_CTRL_REPORT_DESC_LEN];
+/** Multitouch reports waiting to be sent. */
+static QueueHandle_t s_tp_tx;
+#endif
 
 /** Whether the descriptor in use includes the configuration link. */
 static bool s_link_enabled;
@@ -289,7 +314,7 @@ static void send_pending(void) {
         s_dirty &= (uint8_t)~DIRTY_KEYBOARD;
         portEXIT_CRITICAL(&s_lock);
         /* Report ID 0: the boot keyboard interface has no report IDs. */
-        if (!tud_hid_n_report(ITF_KEYBOARD, 0, &kbd, sizeof(kbd))) {
+        if (!tud_hid_n_report(ITF_KEYBOARD, KBD_REPORT_ID, &kbd, sizeof(kbd))) {
             mark_dirty(DIRTY_KEYBOARD);
         }
     }
@@ -359,6 +384,32 @@ static void send_link(void) {
     }
 }
 
+#if CONFIG_HUBBLE_TRACKPAD
+/** @brief Send one queued multitouch report if the endpoint is ready (report task only). */
+static void send_trackpad(void) {
+    tp_report_t rep;
+    if (tud_hid_n_ready(ITF_TRACKPAD) && xQueueReceive(s_tp_tx, &rep, 0) == pdTRUE) {
+        tud_hid_n_report(ITF_TRACKPAD, 0, rep.data, rep.len);
+    }
+}
+
+/** @copydoc usb_hid_trackpad */
+void usb_hid_trackpad(const uint8_t *bt, size_t len) {
+    /* A 4-byte report carries no fingers: it must not wake the host. */
+    if (!s_initialized || (len > 4 && wake_if_suspended())) {
+        return;
+    }
+    tp_report_t rep = {.len = (uint16_t)(TP_PREFIX_LEN + len), .data = {0x02, bt[1] & 1}};
+    memcpy(rep.data + TP_PREFIX_LEN, bt, len);
+    if (xQueueSend(s_tp_tx, &rep, 0) != pdTRUE) {
+        tp_report_t oldest;
+        xQueueReceive(s_tp_tx, &oldest, 0);
+        xQueueSend(s_tp_tx, &rep, 0);
+    }
+    kick();
+}
+#endif
+
 /**
  * @brief Report task: waits for producers, then drains the dirty reports at the endpoint's pace.
  *
@@ -372,12 +423,21 @@ static void report_task(void *arg) {
         pending = s_dirty != 0;
         portEXIT_CRITICAL(&s_lock);
         pending = pending || (s_link_tx != NULL && uxQueueMessagesWaiting(s_link_tx) > 0);
+#if CONFIG_HUBBLE_TRACKPAD
+        pending = pending || uxQueueMessagesWaiting(s_tp_tx) > 0;
+#endif
         /* Sleep until kicked; while something is pending, retry every tick (endpoint busy). */
         ulTaskNotifyTake(pdTRUE, pending ? RETRY_TICKS : portMAX_DELAY);
         if (s_state == USB_STATE_CONFIGURED) {
             send_pending();
             send_link();
+#if CONFIG_HUBBLE_TRACKPAD
+            send_trackpad();
+#endif
         } else {
+#if CONFIG_HUBBLE_TRACKPAD
+            xQueueReset(s_tp_tx);
+#endif
             /* Not connected / suspended: the host will get a full resync on (re)attach, so drop the queue
              * and the unsent movement instead of replaying stale input later. */
             portENTER_CRITICAL(&s_lock);
@@ -404,11 +464,28 @@ esp_err_t usb_hid_init(void) {
     }
 
     tinyusb_config_t cfg = TINYUSB_DEFAULT_CONFIG(on_usb_event);
+#if CONFIG_HUBBLE_TRACKPAD
+    /* Insert "Report ID 4" after the keyboard's 6-byte collection opening, then append the control reports. */
+    memcpy(s_hub_report_desc, hid_kbd_report_desc, 6);
+    s_hub_report_desc[6] = 0x85;
+    s_hub_report_desc[7] = KBD_REPORT_ID;
+    memcpy(s_hub_report_desc + 8, hid_kbd_report_desc + 6, HID_KBD_REPORT_DESC_LEN - 6);
+    memcpy(s_hub_report_desc + 2 + HID_KBD_REPORT_DESC_LEN, hid_ctrl_report_desc, HID_CTRL_REPORT_DESC_LEN);
+    s_tp_tx = xQueueCreate(TP_TX_DEPTH, sizeof(tp_report_t));
+    if (s_tp_tx == NULL) {
+        return ESP_ERR_NO_MEM;
+    }
+    cfg.descriptor.device = (const tusb_desc_device_t *)tp_device_desc;
+    cfg.descriptor.string = tp_strings;
+    cfg.descriptor.string_count = sizeof(tp_strings) / sizeof(tp_strings[0]);
+    cfg.descriptor.full_speed_config = tp_config_desc;
+#else
     cfg.descriptor.device = &s_device_desc;
     cfg.descriptor.string = s_strings;
     cfg.descriptor.string_count = STR_COUNT;
     s_link_enabled = settings_get_usb_link();
     cfg.descriptor.full_speed_config = s_link_enabled ? s_config_desc_link : s_config_desc_base;
+#endif
     esp_err_t err = tinyusb_driver_install(&cfg);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "tinyusb_driver_install failed: %s", esp_err_to_name(err));
@@ -419,7 +496,7 @@ esp_err_t usb_hid_init(void) {
         return ESP_ERR_NO_MEM;
     }
     s_initialized = true;
-    ESP_LOGI(TAG, "USB HID ready (VID %04X PID %04X)", CONFIG_HUBBLE_USB_VID, CONFIG_HUBBLE_USB_PID);
+    ESP_LOGI(TAG, "USB HID ready");
     return ESP_OK;
 }
 
@@ -562,6 +639,9 @@ void usb_hid_shutdown(void) {
  * @return Descriptor bytes.
  */
 uint8_t const *tud_hid_descriptor_report_cb(uint8_t instance) {
+#if CONFIG_HUBBLE_TRACKPAD
+    return instance == ITF_KEYBOARD ? s_hub_report_desc : tp_report_desc[instance];
+#else
     switch (instance) {
     case ITF_KEYBOARD:
         return hid_kbd_report_desc;
@@ -570,6 +650,7 @@ uint8_t const *tud_hid_descriptor_report_cb(uint8_t instance) {
     default:
         return hid_ctrl_report_desc;
     }
+#endif
 }
 
 /**
@@ -584,8 +665,22 @@ uint8_t const *tud_hid_descriptor_report_cb(uint8_t instance) {
  */
 uint16_t tud_hid_get_report_cb(uint8_t instance, uint8_t report_id, hid_report_type_t report_type, uint8_t *buffer,
                                uint16_t reqlen) {
-    (void)report_id;
-    if (instance != ITF_KEYBOARD || report_type != HID_REPORT_TYPE_INPUT || reqlen < sizeof(hid_kbd_report_t)) {
+#if CONFIG_HUBBLE_TRACKPAD
+    if (instance != ITF_KEYBOARD) {
+        for (size_t i = 0; i < sizeof(tp_reports) / sizeof(tp_reports[0]); i++) {
+            if (tp_reports[i].itf == instance && tp_reports[i].type == report_type && tp_reports[i].id == report_id) {
+                /* TinyUSB has already written a non-zero report ID. */
+                const uint16_t skip = report_id != 0;
+                const uint16_t n = TU_MIN(reqlen, tp_reports[i].len - skip);
+                memcpy(buffer, tp_report_data + tp_reports[i].offset + skip, n);
+                return n;
+            }
+        }
+        return 0;
+    }
+#endif
+    if (instance != ITF_KEYBOARD || report_id != KBD_REPORT_ID || report_type != HID_REPORT_TYPE_INPUT ||
+        reqlen < sizeof(hid_kbd_report_t)) {
         return 0;
     }
     hid_kbd_report_t kbd;

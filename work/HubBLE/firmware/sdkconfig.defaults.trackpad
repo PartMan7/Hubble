@@ -1,0 +1,3 @@
+# Magic Trackpad passthrough: idf.py -DHUBBLE_OVERLAY=trackpad build
+CONFIG_HUBBLE_TRACKPAD=y
+CONFIG_TINYUSB_HID_COUNT=4

@@ -12,6 +12,13 @@ menu "HubBLE USB"
             Development PID. Request a dedicated one from Espressif before any public distribution
             (docs/usb-ids.md).
 
+    config HUBBLE_TRACKPAD
+        bool "Present as an Apple Magic Trackpad plus keyboard/mouse"
+        default n
+        help
+            Forwards a Magic Trackpad's reports, received from the classic-ESP32 bridge over UART, under Apple's
+            USB identity. Personal use only: do not distribute builds with another vendor's VID.
+
     config HUBBLE_USB_DEBUG_INJECT
         bool "Enable the debug 'inject test input' API (POST /api/v1/debug/input)"
         default n

@@ -1,8 +1,5 @@
 
 #include "driver/uart.h"
-#include "hid_report.h"
-#include "freertos/FreeRTOS.h"
-#include "freertos/task.h"
 /**
  * @file main.c
  * @brief HubBLE application entry point (M3: + BLE central and bridge).
@@ -198,55 +195,33 @@ static void led_sample(led_inputs_t *in) {
 }
 
 /** @brief Entry point called by ESP-IDF after the system is up. */
+#if CONFIG_HUBBLE_TRACKPAD
 #define CLASSIC_UART_PORT UART_NUM_1
 #define CLASSIC_UART_RX_GPIO 18
-#define CLASSIC_UART_BAUD 115200
+#define CLASSIC_UART_BAUD 921600
 #define CLASSIC_PACKET_START 0xA5
 
+/** Frames from the classic ESP32: 0xA5, length, Bluetooth report, XOR of length and report. */
 static void classic_uart_rx_task(void *arg)
 {
-    uint8_t packet[5] = {0};
-    unsigned pos = 0;
-    TickType_t last_packet = 0;
-    bool source_active = false;
-    uint8_t byte;
+    uint8_t report[USB_HID_TRACKPAD_BT_MAX];
+    uint8_t byte, len, crc;
 
     for (;;) {
-        int n = uart_read_bytes(CLASSIC_UART_PORT, &byte, 1,
-                                pdMS_TO_TICKS(50));
-        if (n == 1) {
-            if (pos == 0) {
-                if (byte == CLASSIC_PACKET_START) {
-                    pos = 1;
-                }
-            } else {
-                packet[pos - 1] = byte;
-                pos++;
-                if (pos == 6) {
-                    uint8_t crc = CLASSIC_PACKET_START;
-                    for (int i = 0; i < 4; i++) {
-                        crc ^= packet[i];
-                    }
-                    if (crc == packet[4]) {
-                        uint8_t buttons = packet[0] & 0x03;
-                        int8_t dx = (int8_t)packet[1];
-                        int8_t dy = (int8_t)packet[2];
-
-                        usb_hid_mouse(HID_SRC_CLASSIC_TRACKPAD,
-                                      buttons, dx, dy, 0, 0);
-                        last_packet = xTaskGetTickCount();
-                        source_active = true;
-                    }
-                    pos = 0;
-                }
-            }
+        if (uart_read_bytes(CLASSIC_UART_PORT, &byte, 1, portMAX_DELAY) != 1 || byte != CLASSIC_PACKET_START) {
+            continue;
         }
-
-        // The ESP32 sends keepalives every 100 ms. Release on link loss.
-        if (source_active &&
-            (xTaskGetTickCount() - last_packet) > pdMS_TO_TICKS(600)) {
-            usb_hid_release_source(HID_SRC_CLASSIC_TRACKPAD);
-            source_active = false;
+        if (uart_read_bytes(CLASSIC_UART_PORT, &len, 1, pdMS_TO_TICKS(50)) != 1 || len < 4 || len > sizeof(report) ||
+            uart_read_bytes(CLASSIC_UART_PORT, report, len, pdMS_TO_TICKS(50)) != len ||
+            uart_read_bytes(CLASSIC_UART_PORT, &crc, 1, pdMS_TO_TICKS(50)) != 1) {
+            continue;
+        }
+        crc ^= len;
+        for (int i = 0; i < len; i++) {
+            crc ^= report[i];
+        }
+        if (crc == 0) {
+            usb_hid_trackpad(report, len);
         }
     }
 }
@@ -273,6 +248,7 @@ static void classic_uart_rx_start(void)
     xTaskCreate(classic_uart_rx_task, "classic_uart_rx", 3072,
                 NULL, 10, NULL);
 }
+#endif
 
 
 void app_main(void)
@@ -301,10 +277,12 @@ void app_main(void)
     ESP_LOGI(TAG, "Embedded web bundle: %u bytes, %d files", (unsigned)web_len, web_bundle_count(web, web_len));
 
     err = usb_hid_init();
-    classic_uart_rx_start();
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "USB HID init failed: %s", esp_err_to_name(err));
     }
+#if CONFIG_HUBBLE_TRACKPAD
+    classic_uart_rx_start();
+#endif
     usb_hid_set_remote_wakeup_allowed(settings_get_remote_wakeup()); /* CLAUDE.md §3.9, default on. */
     err = wifi_ap_init();
     if (err != ESP_OK) {

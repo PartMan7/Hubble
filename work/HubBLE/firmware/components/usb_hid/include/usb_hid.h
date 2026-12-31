@@ -188,6 +188,17 @@ void usb_hid_link_set_rx(usb_hid_link_rx_cb_t cb);
  */
 bool usb_hid_link_send(const uint8_t report[64], uint32_t wait_ms);
 
+/** Largest multitouch report: 4-byte header + 15 touches of 9 bytes. */
+#define USB_HID_TRACKPAD_BT_MAX 139
+
+/**
+ * @brief Forward one Magic Trackpad Bluetooth report (ID 0x31) to the host. CONFIG_HUBBLE_TRACKPAD only.
+ *
+ * @param bt  Report including its ID byte.
+ * @param len 4..USB_HID_TRACKPAD_BT_MAX.
+ */
+void usb_hid_trackpad(const uint8_t *bt, size_t len);
+
 #ifdef __cplusplus
 }
 #endif
